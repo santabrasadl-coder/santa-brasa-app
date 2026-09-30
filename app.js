@@ -359,7 +359,7 @@ const menuData = {
             id: 1,
             name: "X-Salada",
             description: "Pão, hambúrguer artesanal suculento, queijo derretido, alface fresca, tomate e nossa maionese especial.",
-            price: 24.00
+            price: 26.00
         },
         {
             id: 2,
@@ -371,7 +371,7 @@ const menuData = {
             id: 3,
             name: "X-Egg",
             description: "Pão, Hambúrguer Artesanal, Ovo, Dobro de Queijo, Alface, Tomate e Maionese Especial.",
-            price: 29.00
+            price: 32.00
         },
         {
             id: 4,
@@ -383,13 +383,13 @@ const menuData = {
             id: 5,
             name: "Laçador",
             description: "Pão, hambúrguer artesanal, bacon crocante, milho, dobro de queijo muçarela, alface e nossa maionese artesanal da casa.",
-            price: 34.00
+            price: 36.00
         },
         {
             id: 6,
             name: "X-Egg Bacon",
-            description: "Pão, Hambúrguer Artesanal, Bacon, Ovo, Mussarela, Alface, Tomate e Molho Especial.",
-            price: 34.00
+            description: "Pão, Hambúrguer Artesanal, Bacon, Ovo, Dobro de Queijo, Alface, Tomate e Molho Especial.",
+            price: 36.00
         }
     ],
     especiais: [
@@ -1601,69 +1601,10 @@ function toggleChangeInput() {
 }
 
 // ===== Delivery Fee =====
-const DELIVERY_FEE = 10.00;
+const DELIVERY_FEE = 12.00;
 
 function getDynamicDeliveryFee() {
-    const addressInput = document.getElementById('clientAddress');
-    if (!addressInput) return DELIVERY_FEE;
-
-    // Normalizar: minúsculas e remover acentos
-    const address = addressInput.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-    // Mapeamento de taxas por bairro (mais específicos primeiro)
-    const feeRules = [
-        // Bairros R$ 35,00
-        { name: "vale dos pequis", fee: 35.00 },
-        // Bairros R$ 30,00
-        { name: "fazenda do calambau", fee: 30.00 },
-        { name: "fundao", fee: 30.00 },
-        { name: "granja gloria", fee: 30.00 },
-        { name: "barragem", fee: 30.00 }, // R$ 30/50 na tabela, usando R$ 30,00 por padrão
-        // Bairros R$ 25,00
-        { name: "distrito industrial", fee: 25.00 },
-        { name: "mamonal", fee: 25.00 },
-        { name: "sumidoro", fee: 25.00 },
-        { name: "vila santa maria", fee: 25.00 }, // R$ 25/50 na tabela, usando R$ 25,00 por padrão
-        // Bairros R$ 20,00
-        { name: "pcma", fee: 20.00 },
-        // Bairros R$ 15,00
-        { name: "itaunense 2", fee: 15.00 },
-        { name: "itaunese 2", fee: 15.00 },
-        { name: "varzea da olaria", fee: 15.00 },
-        { name: "jardim marinho", fee: 15.00 },
-        { name: "centenario", fee: 15.00 },
-        { name: "veredas", fee: 15.00 },
-        { name: "leonane", fee: 15.00 },
-        { name: "santa monica", fee: 15.00 },
-        { name: "vitoria", fee: 15.00 },
-        { name: "piaguassu", fee: 15.00 },
-        // Bairros R$ 12,00
-        { name: "sao geraldo", fee: 12.00 },
-        { name: "cidade nova", fee: 12.00 },
-        { name: "itaunense", fee: 12.00 },
-        { name: "murilo goncalves", fee: 12.00 },
-        { name: "sion", fee: 12.00 },
-        { name: "antunes", fee: 12.00 },
-        { name: "godofredo goncalves", fee: 12.00 },
-        { name: "peixotas", fee: 12.00 },
-        { name: "sao bento", fee: 12.00 },
-        { name: "garcias", fee: 12.00 },
-        { name: "padre eustaquio", fee: 12.00 },
-        { name: "tres maria", fee: 12.00 }, // Cobre "Três Marias" e "Três Maria"
-        { name: "joao paulo", fee: 12.00 },
-        { name: "eldorado", fee: 12.00 },
-        { name: "vila vilaca", fee: 12.00 },
-        { name: "olimpio moreira", fee: 12.00 },
-        { name: "santiago", fee: 12.00 },
-        { name: "morro do engenho", fee: 12.00 },
-        { name: "morro doengenho", fee: 12.00 },
-        { name: "vila tavares", fee: 12.00 },
-        { name: "irmao zauler", fee: 12.00 },
-        { name: "parque jardim", fee: 12.00 }
-    ];
-
-    const match = feeRules.find(rule => address.includes(rule.name));
-    return match ? match.fee : DELIVERY_FEE;
+    return DELIVERY_FEE;
 }
 
 // ===== Send to WhatsApp =====
@@ -1776,7 +1717,6 @@ async function sendToWhatsApp() {
             });
         }
         if (typeof logEvent === 'function') logEvent(`Pedido #${orderNum} - Redirecionando...`);
-        if (typeof dbIncrement === 'function') dbIncrement("total_orders_clicked");
 
         // Redirecionamento Inteligente
         const ua = navigator.userAgent || navigator.vendor || window.opera;
@@ -1875,11 +1815,12 @@ async function sendToWhatsApp() {
         const tempCartItems = [...cart];
 
         // --- 3. SAFETY TIMEOUT (Proteção contra lentidão do Firebase) ---
-        // Se em 1.5 segundos não conseguirmos salvar no banco, pulamos direto para o WhatsApp
+        // Aumentado para 6 segundos para dar tempo ao Firebase de completar a transação,
+        // garantindo que pedidos sejam contados antes do redirecionamento
         timeoutFallback = setTimeout(() => {
             console.warn("Safety Timeout Triggered - Redirecionando...");
             finishCheckoutAndRedirect(whatsappUrl, orderNum, total, tempCartItems);
-        }, 1500);
+        }, 6000);
 
         // --- 4. Salvar no Firebase (Opcional, não bloqueante se falhar) ---
         if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0) {
@@ -1899,6 +1840,7 @@ async function sendToWhatsApp() {
             };
 
             const customerKey = name.toLowerCase().replace(/[.#$\[\]\s]/g, '_');
+            const today = new Date().toISOString().split('T')[0];
 
             // Tenta salvar e redirecionar assim que concluir
             Promise.all([
@@ -1909,7 +1851,9 @@ async function sendToWhatsApp() {
                     current.orderCount = (current.orderCount || 0) + 1;
                     current.lastOrder = orderData.timestamp;
                     return current;
-                })
+                }),
+                db.ref(`metrics/${today}/total_orders_clicked`).transaction(current => (current || 0) + 1),
+                db.ref(`metrics/totals/total_orders_clicked`).transaction(current => (current || 0) + 1)
             ]).then(() => {
                 finishCheckoutAndRedirect(whatsappUrl, orderNum, total, tempCartItems);
             }).catch((err) => {

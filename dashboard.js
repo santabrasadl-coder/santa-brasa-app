@@ -153,8 +153,6 @@ function initDashboard() {
         try {
             renderOrdersTable(orders);
             renderFinanceTab(orders);
-            // Atualiza o card de vendas dos últimos 7 dias
-            if (typeof renderSalesReport === 'function') renderSalesReport(orders);
         } catch (e) {
             console.error("❌ Erro ao renderizar tabelas:", e);
         }
@@ -350,12 +348,12 @@ function renderFinanceTab(orders) {
 
     orders.forEach(order => {
         if (!order) return;
-        const payment = order.payment || '';
+        const payment = (order.payment || '').trim().toLowerCase();
         let category = '';
 
-        if (payment === 'Pix') category = 'Pix';
-        else if (payment && (payment.toLowerCase().includes('cart') || payment.includes('Cartao'))) category = 'Cartao';
-        else if (payment === 'Dinheiro') category = 'Dinheiro';
+        if (payment === 'pix') category = 'Pix';
+        else if (payment.includes('cart')) category = 'Cartao';
+        else if (payment.includes('dinh')) category = 'Dinheiro';
 
         if (category && totals[category]) {
             totals[category].total += (order.total || 0);
