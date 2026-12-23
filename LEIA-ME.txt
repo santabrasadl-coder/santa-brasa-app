@@ -1,0 +1,24 @@
+ATUALIZAÇÃO — SANTA BRASA (site)
+=================================
+
+O que esta pasta contém:
+- index.html       -> página original + nova logo + neve 3D + papai noel de trenó
+- logo-natal.png   -> nova logo (já recortada em círculo, fundo transparente)
+- snow.css         -> estilos da neve e do trenó
+- snow.js          -> neve 3D caindo
+- santa.js         -> papai noel 3D que sai da tela
+
+COMO SUBIR (GitHub Pages):
+1. Abra a pasta raiz do repositório onde já está o index.html atual.
+2. Envie os 5 arquivos desta pasta para LÁ (a MESMA pasta):
+   - index.html SUBSTITUI o atual.
+   - logo-natal.png, snow.css, snow.js e santa.js são NOVOS.
+3. Commit/push e aguarde o Pages rebuildar (1-2 min).
+
+O que NÃO precisa subir (não mudou):
+- styles.css, app.js, cardapio-carregar.js, cardapio.json, logo.png
+
+Observações:
+- O index.html referencia os outros arquivos por caminho relativo,
+  então eles DEVEM ficar todos na mesma pasta.
+- Se o site demorar a atualizar, faça um hard refresh (Ctrl+F5).
